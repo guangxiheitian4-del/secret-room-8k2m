@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>My Secret Friends Chat</title>
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="">
+  <link id="faviconLink" rel="icon" href="">
+  <style>
+    :root {
+      --bg: #070913;
+      --surface: #111629;
+      --surface-2: #18203a;
+      --border: #28355c;
+      --text: #f3f5fc;
+      --muted: #98a4c4;
+      --accent: #6c63ff;
+      --accent-2: #22c58b;
+      --danger: #f04b68;
+      --story-ring: #5be4ff;
+    }
+    body.theme-light {
+      --bg: #eef1f7; --surface: #ffffff; --surface-2: #f5f7fb; --border: #d7deeb;
+      --text: #161b29; --muted: #616d88; --accent: #4c46e6; --accent-2: #199c6d;
+      --danger: #d43854; --story-ring: #2589ff;
+    }
+    body.theme-purple {
+      --bg: #13091f; --surface: #1f1133; --surface-2: #2b1847; --border: #482b75;
+      --text: #f7f2ff; --muted: #bba8d9; --accent: #a855f7; --accent-2: #ec4899;
+      --danger: #fb7185; --story-ring: #e879f9;
+    }
+    body.theme-ocean {
+      --bg: #05131c; --surface: #0b2230; --surface-2: #113145; --border: #1e4d6b;
+      --text: #ebf8ff; --muted: #8ec5e0; --accent: #0ea5e9; --accent-2: #14b8a6;
+      --danger: #f43f5e; --story-ring: #38bdf8;
+    }
+    body.theme-sunset {
+      --bg: #1c0c12; --surface: #2b141d; --surface-2: #3b1c28; --border: #633144;
+      --text: #fff1f5; --muted: #e3a8bc; --accent: #f43f5e; --accent-2: #f59e0b;
+      --danger: #fb7185; --story-ring: #fb923c;
+    }
+    body.theme-forest {
+      --bg: #07140d; --surface: #0f2418; --surface-2: #163322; --border: #27543a;
+      --text: #ecfdf3; --muted: #93c9aa; --accent: #10b981; --accent-2: #84cc16;
+      --danger: #f43f5e; --story-ring: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 14px 14px 96px 14px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      position: sticky; top: 8px; z-index: 20;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+    .nav-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      border-radius: 9px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 14px; font-weight: 700; margin: 0 0 10px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input[type="text"], input[type="password"], input[type="date"], textarea, select {
+      flex: 1; min-width: 110px; padding: 8px 11px;
+      border: 1px solid var(--border); border-radius: 9px; font-size: 13px;
+      background: var(--surface-2); color: var(--text); outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 70px; resize: vertical; width: 100%; }
+    button.btn-primary {
+      background: var(--accent); color: #fff; border: none; border-radius: 9px;
+      padding: 8px 13px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    button.btn-green {
+      background: var(--accent-2); color: #fff; border: none; border-radius: 9px;
+      padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    button.btn-ghost {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    button.btn-danger {
+      background: transparent; color: var(--danger); border: 1px solid var(--danger);
+      border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .avatar-circle {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; overflow: hidden; flex-shrink: 0;
+    }
+    .avatar-circle.story-active { border-color: var(--story-ring); border-width: 2.5px; }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .stories-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .story-pill { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 66px; cursor: pointer; }
+    .story-ring {
+      width: 54px; height: 54px; border-radius: 50%; padding: 2px;
+      border: 2.5px solid var(--story-ring); display: flex; align-items: center; justify-content: center;
+    }
+    .story-inner {
+      width: 100%; height: 100%; border-radius: 50%; background: var(--surface-2);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .story-inner img { width: 100%; height: 100%; object-fit: cover; }
+    .user-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 10px; background: var(--surface-2);
+      border: 1px solid var(--border); margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .user-info { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .user-name { font-weight: 700; font-size: 13px; }
+    .badge-tag {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 6px; margin-left: 5px;
+    }
+    .chat-box {
+      height: 360px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 10px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px;
+    }
+    .msg-row { display: flex; flex-direction: column; max-width: 82%; }
+    .msg-mine { align-self: flex-end; align-items: flex-end; }
+    .msg-other { align-self: flex-start; align-items: flex-start; }
+    .msg-bubble { padding: 9px 12px; border-radius: 12px; font-size: 13px; word-break: break-word; }
+    .msg-mine .msg-bubble { background: var(--accent); color: #fff; }
+    .msg-other .msg-bubble { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .mini-chip {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .post-card, .note-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px; margin-bottom: 10px;
+    }
+    /* Secret City：四角い枠・余白なしのモダンな家デザイン */
+    .city-world {
+      background: linear-gradient(160deg, #141b38 0%, #0a0f22 100%);
+      border: 1px solid var(--border); border-radius: 6px; padding: 0;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0; overflow: hidden;
+    }
+    .house-plot {
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 0; padding: 0; margin: 0;
+    }
+    .speech-bubble {
+      background: var(--surface-2); color: var(--text); border-bottom: 1px solid var(--border);
+      border-radius: 0; padding: 8px 10px; font-size: 11px; font-weight: 700; width: 100%; text-align: left; margin: 0;
+    }
+    .house-roof { width: 100%; height: 10px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); margin: 0; }
+    .house-body {
+      width: 100%; height: 84px;
+      background: linear-gradient(180deg, rgba(108, 99, 255, 0.14) 0%, rgba(17, 22, 41, 0.92) 100%);
+      display: flex; align-items: center; justify-content: center; margin: 0;
+    }
+    .house-plot .btn-primary { width: 100%; border-radius: 0; padding: 8px 10px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
+      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 70;
+    }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="appShell">
+    <div class="topbar">
+      <div class="brand">
+        <div id="topAvatar" class="avatar-circle" style="width:32px;height:32px;"></div>
+        <span>My Secret Friends Chat</span>
+        <span class="badge-tag">限定公開</span>
+      </div>
+      <div class="nav-tabs">
+        <button id="tabHome" class="nav-btn active" onclick="switchTab('home')">ホーム</button>
+        <button id="tabCity" class="nav-btn" onclick="switchTab('city')">Secret City</button>
+        <button id="tabFeed" class="nav-btn" onclick="switchTab('feed')">タイムライン</button>
+        <button id="tabNotes" class="nav-btn" onclick="switchTab('notes')">ノート</button>
+        <button id="tabProfile" class="nav-btn" onclick="switchTab('profile')">設定</button>
+      </div>
+    </div>
+
+    <!-- ホーム -->
+    <div id="homeView">
+      <div class="card">
+        <div class="section-title">
+          <span>ストーリー（24時間で消去）</span>
+          <button class="btn-ghost" onclick="openStoryModal()">投稿</button>
+        </div>
+        <div id="storiesStrip" class="stories-strip"><span class="muted">読み込み中...</span></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>友達追加・フォロー申請</span></div>
+        <div class="row">
+          <input id="followTargetInput" type="text" placeholder="追加したい相手のUserIDを入力">
+          <button class="btn-green" onclick="onFollowUser()">フォロー申請</button>
+        </div>
+      </div>
+
+      <div id="requestsCard" class="card hidden">
+        <div class="section-title"><span>フォローリクエスト</span></div>
+        <div id="requestsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>友達一覧（リアルタイムチャット）</span></div>
+        <div id="friendsList" class="muted">設定からプロフィールを保存すると表示されます</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>タイムカプセル</span></div>
+        <div class="row" style="margin-bottom:6px;">
+          <input id="capsuleToInput" type="text" placeholder="宛先ID（自分のIDでも可）">
+          <input id="capsuleOpenDateInput" type="date">
+        </div>
+        <textarea id="capsuleMsgInput" placeholder="未来の自分や友達へのメッセージ" style="margin-bottom:6px;"></textarea>
+        <button class="btn-primary" style="margin-bottom:10px;" onclick="onCreateCapsule()">カプセルを埋める</button>
+        <div id="capsulesList" class="muted">タイムカプセルはありません</div>
+      </div>
+    </div>
+
+    <!-- Secret City -->
+    <div id="cityView" class="hidden">
+      <div class="card">
+        <div class="section-title"><span>Secret City（友達のお家を訪問）</span></div>
+        <div id="cityWorldMap" class="city-world"></div>
+      </div>
+    </div>
+
+    <!-- タイムライン -->
+    <div id="feedView" class="hidden">
+      <div class="card">
+        <div class="section-title"><span>新規投稿（24時間で消去）</span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <label class="muted"><input id="postAnonAuthor" type="checkbox"> 匿名で投稿する</label>
+        </div>
+        <textarea id="postTextInput" placeholder="いま思っていることを投稿..." style="margin-bottom:8px;"></textarea>
+        <button class="btn-primary" onclick="onCreatePost()">投稿する</button>
+      </div>
+      <div class="card">
+        <div class="section-title"><span>タイムライン</span></div>
+        <div id="feedList" class="muted">読み込み中...</div>
+      </div>
+    </div>
+
+    <!-- チャット -->
+    <div id="chatView" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <div class="user-info">
+            <div id="chatPartnerAvatar" class="avatar-circle"></div>
+            <div>
+              <div id="chatPartnerName" class="user-name"></div>
+              <div class="muted">更新不要でリアルタイム受信中</div>
+            </div>
+          </div>
+          <button class="btn-ghost" onclick="switchTab('home')">戻る</button>
+        </div>
+        <div id="chatMessages" class="chat-box"></div>
+        <div class="row">
+          <input id="messageInput" type="text" placeholder="メッセージを入力..." onkeydown="if(event.key==='Enter') onSendChat()">
+          <button class="btn-primary" onclick="onSendChat()">送信</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ノート -->
+    <div id="notesView" class="hidden">
+      <div class="card">
+        <div class="section-title"><span>ノート作成（24時間で消去）</span></div>
+        <input id="noteTitleInput" type="text" placeholder="タイトル" style="width:100%; margin-bottom:6px;">
+        <textarea id="noteContentInput" placeholder="メモや共有ノートを入力" style="margin-bottom:8px;"></textarea>
+        <button class="btn-primary" onclick="onCreateNote()">ノートを投稿</button>
+      </div>
+      <div class="card">
+        <div class="section-title"><span>みんなのノート</span></div>
+        <div id="notesList" class="muted">読み込み中...</div>
+      </div>
+    </div>
+
+    <!-- 設定 -->
+    <div id="profileView" class="hidden">
+      <div class="card">
+        <div class="section-title"><span>プロフィール設定</span></div>
+        <div class="row" style="margin-bottom:10px;">
+          <div id="editAvatarPreview" class="avatar-circle" style="width:54px;height:54px;"></div>
+          <label class="btn-ghost" style="cursor:pointer;">
+            写真を選ぶ
+            <input type="file" accept="image/*" class="hidden" onchange="onSelectAvatar(event)">
+          </label>
+          <button class="btn-danger" onclick="me.icon=''; renderAvatars();">初期アイコンに戻す</button>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="myIdInput" type="text" placeholder="自分のID（例: taro_01）">
+          <input id="myNameInput" type="text" placeholder="自分の名前">
+        </div>
+        <input id="myBioInput" type="text" placeholder="自己紹介・ひとこと" style="width:100%; margin-bottom:10px;">
+        <div class="row" style="justify-content:space-between;">
+          <button class="btn-primary" onclick="onSaveProfile()">保存する</button>
+          <button class="btn-danger" onclick="onDeleteAccount()">アカウントと過去データを全削除</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>カラーテーマ</span></div>
+        <div class="row">
+          <button class="btn-ghost" onclick="setTheme('dark')">ダーク</button>
+          <button class="btn-ghost" onclick="setTheme('light')">ホワイト</button>
+          <button class="btn-ghost" onclick="setTheme('purple')">ネオンパープル</button>
+          <button class="btn-ghost" onclick="setTheme('ocean')">オーシャンブルー</button>
+          <button class="btn-ghost" onclick="setTheme('sunset')">サンセットピンク</button>
+          <button class="btn-ghost" onclick="setTheme('forest')">フォレストグリーン</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ストーリー投稿モーダル -->
+  <div id="storyPostModal" class="modal-backdrop hidden" onclick="closeStoryPost()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="section-title">
+        <span>ストーリーを投稿（24時間で消去）</span>
+        <button class="mini-chip" onclick="closeStoryPost()">閉じる</button>
+      </div>
+      <textarea id="storyTextInput" placeholder="いまの様子を入力" style="margin-bottom:8px;"></textarea>
+      <div class="row" style="margin-bottom:10px;">
+        <label class="btn-ghost" style="cursor:pointer;">
+          写真を選ぶ
+          <input type="file" accept="image/*" class="hidden" onchange="onSelectStoryPhoto(event)">
+        </label>
+        <span id="storyPhotoStatus" class="muted"></span>
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="onSubmitStory()">投稿する</button>
+    </div>
+  </div>
+
+  <!-- ストーリー閲覧モーダル -->
+  <div id="storyViewModal" class="modal-backdrop hidden" onclick="closeStoryView()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <div class="user-info">
+          <div id="viewStoryAvatar" class="avatar-circle" style="width:36px;height:36px;"></div>
+          <div>
+            <div id="viewStoryUser" class="user-name"></div>
+            <div id="viewStoryTime" class="muted"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button id="deleteStoryBtn" class="btn-danger hidden" onclick="onDeleteStory()">削除</button>
+          <button class="mini-chip" onclick="closeStoryView()">閉じる</button>
+        </div>
+      </div>
+      <img id="viewStoryImg" src="" class="hidden" style="width:100%; max-height:320px; object-fit:contain; border-radius:10px; margin-bottom:8px;">
+      <div id="viewStoryText" style="font-size:14px;"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc,
+      query, where, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const DEFAULT_ICON = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">' +
+      '<rect width="256" height="256" rx="56" fill="#090c1a"/>' +
+      '<circle cx="128" cy="128" r="56" fill="#0d1226" stroke="#5be4ff" stroke-width="7"/>' +
+      '<circle cx="110" cy="118" r="6" fill="#f3f5fc"/><circle cx="146" cy="118" r="6" fill="#f3f5fc"/>' +
+      '<path d="M104 140 Q128 158 152 140" fill="none" stroke="#f3f5fc" stroke-width="6" stroke-linecap="round"/>' +
+      '</svg>'
+    );
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAbwATAXw84SXJvUuk-PTtCZ_EpIE_pxGk",
+      authDomain: "my-friends-secret-chat.firebaseapp.com",
+      projectId: "my-friends-secret-chat",
+      storageBucket: "my-friends-secret-chat.firebasestorage.app",
+      messagingSenderId: "676541364560",
+      appId: "1:676541364560:web:9df652455150da3e3bd455",
+      measurementId: "G-Q6X89G13GH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const SESSION_KEY = 'msfc_fb_user_v1';
+    const THEME_KEY = 'msfc_fb_theme_v1';
+
+    let me = { userId: '', userName: '', icon: '', bio: '' };
+    let activeChatPartner = null;
+    let unsubChat = null;
+    let renderedChatIds = new Set();
+    let pendingStoryImg = '';
+    let viewingStory = null;
+    let cachedStories = [];
+    let allUsersMap = {};
+    let followsList = [];
+
+    const byId = (id) => document.getElementById(id);
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const fmtTime = (ms) => {
+      if (!ms) return '';
+      const d = new Date(Number(ms));
+      return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    };
+    const avatarSrc = (icon) => (icon && String(icon).startsWith('data:image')) ? icon : DEFAULT_ICON;
+    const avatarHtml = (icon, sz = 40, ring = false) =>
+      `<div class="avatar-circle ${ring ? 'story-active' : ''}" style="width:${sz}px;height:${sz}px;"><img src="${avatarSrc(icon)}"></div>`;
+
+    function applyTheme() {
+      const t = localStorage.getItem(THEME_KEY) || 'dark';
+      document.body.classList.remove('theme-light', 'theme-purple', 'theme-ocean', 'theme-sunset', 'theme-forest');
+      if (t !== 'dark') document.body.classList.add('theme-' + t);
+    }
+    window.setTheme = (t) => { localStorage.setItem(THEME_KEY, t); applyTheme(); };
+
+    function renderAvatars() {
+      byId('topAvatar').innerHTML = `<img src="${avatarSrc(me.icon)}">`;
+      byId('editAvatarPreview').innerHTML = `<img src="${avatarSrc(me.icon)}">`;
+    }
+
+    function compressImage(file, maxW, cb) {
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / (img.width || maxW));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round((img.width || maxW) * scale));
+          c.height = Math.max(1, Math.round((img.height || maxW) * scale));
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          cb(c.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    window.onSelectAvatar = (ev) => {
+      const f = ev.target.files?.[0];
+      if (f) compressImage(f, 240, (d) => { me.icon = d; renderAvatars(); });
+    };
+
+    window.switchTab = (tab) => {
+      if (unsubChat) { unsubChat(); unsubChat = null; }
+      activeChatPartner = null;
+      renderedChatIds.clear();
+      ['homeView', 'cityView', 'feedView', 'chatView', 'notesView', 'profileView'].forEach((id) => byId(id).classList.add('hidden'));
+      ['tabHome', 'tabCity', 'tabFeed', 'tabNotes', 'tabProfile'].forEach((id) => byId(id).classList.remove('active'));
+      const map = {
+        home: ['homeView', 'tabHome'],
+        city: ['cityView', 'tabCity'],
+        feed: ['feedView', 'tabFeed'],
+        notes: ['notesView', 'tabNotes'],
+        profile: ['profileView', 'tabProfile']
+      };
+      if (map[tab]) {
+        byId(map[tab][0]).classList.remove('hidden');
+        byId(map[tab][1]).classList.add('active');
+      }
+      if (tab === 'home' || tab === 'city') refreshAll();
+      if (tab === 'feed') loadFeed();
+      if (tab === 'notes') loadNotes();
+    };
+
+    window.onSaveProfile = async () => {
+      const uid = byId('myIdInput').value.trim();
+      const uname = byId('myNameInput').value.trim();
+      if (!uid || !uname) return alert('IDと名前を入力してください。');
+      const prof = {
+        userId: uid,
+        userName: uname,
+        icon: me.icon || '',
+        bio: byId('myBioInput').value.trim(),
+        updatedAt: Date.now()
+      };
+      await setDoc(doc(db, 'users', uid), prof);
+      me = prof;
+      localStorage.setItem(SESSION_KEY, uid);
+      renderAvatars();
+      alert('プロフィールを保存しました！');
+      switchTab('home');
+    };
+
+    window.onDeleteAccount = async () => {
+      if (!me.userId) return;
+      if (!confirm('アカウントと関連する投稿・チャット・ストーリーを削除しますか？')) return;
+      const uid = me.userId;
+      await deleteDoc(doc(db, 'users', uid));
+      const cols = [
+        ['stories', 'userId'], ['posts', 'userId'], ['notes', 'authorId'],
+        ['capsules', 'fromId'], ['capsules', 'toId']
+      ];
+      for (const [cName, field] of cols) {
+        const snap = await getDocs(query(collection(db, cName), where(field, '==', uid)));
+        for (const d of snap.docs) await deleteDoc(d.ref);
+      }
+      const m1 = await getDocs(query(collection(db, 'messages'), where('fromId', '==', uid)));
+      const m2 = await getDocs(query(collection(db, 'messages'), where('toId', '==', uid)));
+      for (const d of [...m1.docs, ...m2.docs]) await deleteDoc(d.ref);
+
+      localStorage.removeItem(SESSION_KEY);
+      me = { userId: '', userName: '', icon: '', bio: '' };
+      byId('myIdInput').value = ''; byId('myNameInput').value = ''; byId('myBioInput').value = '';
+      renderAvatars();
+      alert('削除しました。');
+    };
+
+    window.onFollowUser = async () => {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      const target = byId('followTargetInput').value.trim();
+      if (!target || target === me.userId) return alert('正しい相手のIDを入力してください。');
+      const tDoc = await getDoc(doc(db, 'users', target));
+      if (!tDoc.exists()) return alert('そのIDのユーザーが見つかりません。');
+      await setDoc(doc(db, 'follows', `${me.userId}__${target}`), {
+        fromId: me.userId, toId: target, status: 'pending', createdAt: Date.now()
+      });
+      byId('followTargetInput').value = '';
+      alert('フォロー申請を送りました。');
+      refreshAll();
+    };
+
+    window.onRespondFollow = async (docId, accept) => {
+      if (accept) {
+        await setDoc(doc(db, 'follows', docId), { status: 'accepted' }, { merge: true });
+      } else {
+        await deleteDoc(doc(db, 'follows', docId));
+      }
+      refreshAll();
+    };
+
+    async function refreshAll() {
+      const uSnap = await getDocs(collection(db, 'users'));
+      allUsersMap = {};
+      uSnap.forEach((d) => { allUsersMap[d.id] = d.data(); });
+
+      const fSnap = await getDocs(collection(db, 'follows'));
+      followsList = [];
+      fSnap.forEach((d) => followsList.push({ id: d.id, ...d.data() }));
+
+      const now = Date.now();
+      const sSnap = await getDocs(collection(db, 'stories'));
+      cachedStories = [];
+      const storyUserSet = new Set();
+      sSnap.forEach((d) => {
+        const st = { id: d.id, ...d.data() };
+        if (now - (st.createdAt || 0) <= DAY_MS) {
+          cachedStories.push(st);
+          storyUserSet.add(st.userId);
+        }
+      });
+      cachedStories.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      byId('storiesStrip').innerHTML = cachedStories.length
+        ? cachedStories.map((st, i) => {
+            const u = allUsersMap[st.userId];
+            const ic = (u && u.icon) ? u.icon : DEFAULT_ICON;
+            const nm = (u && u.userName) || st.userName || st.userId;
+            return `<div class="story-pill" onclick="openStoryView(${i})"><div class="story-ring"><div class="story-inner"><img src="${avatarSrc(ic)}"></div></div><div class="muted">${esc(nm)}</div></div>`;
+          }).join('')
+        : '<span class="muted">24時間以内のストーリーはありません</span>';
+
+      const incoming = followsList.filter((f) => f.toId === me.userId && f.status === 'pending');
+      if (incoming.length) {
+        byId('requestsCard').classList.remove('hidden');
+        byId('requestsList').innerHTML = incoming.map((r) => {
+          const u = allUsersMap[r.fromId] || {};
+          return `<div class="user-row"><div class="user-info">${avatarHtml(u.icon, 36)}<div><div class="user-name">${esc(u.userName || r.fromId)}</div><div class="muted">@${esc(r.fromId)}</div></div></div><div class="row"><button class="btn-green" onclick="onRespondFollow('${esc(r.id)}', true)">承認</button><button class="btn-danger" onclick="onRespondFollow('${esc(r.id)}', false)">辞退</button></div></div>`;
+        }).join('');
+      } else {
+        byId('requestsCard').classList.add('hidden');
+      }
+
+      const acceptedIds = new Set();
+      followsList.forEach((f) => {
+        if (f.fromId === me.userId && f.status === 'accepted') acceptedIds.add(f.toId);
+        if (f.toId === me.userId && f.status === 'accepted') acceptedIds.add(f.fromId);
+      });
+
+      const friends = Array.from(acceptedIds).map((fid) => ({
+        userId: fid,
+        ...(allUsersMap[fid] || { userName: fid, icon: '', bio: '' }),
+        hasStory: storyUserSet.has(fid)
+      }));
+
+      byId('friendsList').innerHTML = !me.userId
+        ? '<span class="muted">設定からプロフィールを保存すると表示されます</span>'
+        : (friends.length ? friends.map((f) =>
+            `<div class="user-row"><div class="user-info">${avatarHtml(f.icon, 40, f.hasStory)}<div><div class="user-name">${esc(f.userName)}</div><div class="muted">@${esc(f.userId)}</div></div></div><button class="btn-primary" onclick="openChat('${esc(f.userId)}')">チャット</button></div>`
+          ).join('') : '<span class="muted">承認済みの友達はまだいません</span>');
+
+      byId('cityWorldMap').innerHTML = friends.length
+        ? friends.map((f) =>
+            `<div class="house-plot"><div class="speech-bubble"><div>${esc(f.userName)} <span style="font-weight:500;">@${esc(f.userId)}</span></div><div style="font-size:10px;color:var(--muted);">${esc(f.bio || 'お家へようこそ')}</div></div><div class="house-roof"></div><div class="house-body">${avatarHtml(f.icon, 44, f.hasStory)}</div><button class="btn-primary" onclick="openChat('${esc(f.userId)}')">お家へ行く</button></div>`
+          ).join('')
+        : '<div class="muted" style="padding:14px;">友達ができると Secret City にお家が建ちます。</div>';
+
+      const cSnap = await getDocs(collection(db, 'capsules'));
+      const caps = [];
+      cSnap.forEach((d) => {
+        const c = { id: d.id, ...d.data() };
+        if (c.fromId === me.userId || c.toId === me.userId) caps.push(c);
+      });
+      byId('capsulesList').innerHTML = caps.length
+        ? caps.map((c) => {
+            const targetMs = c.openDate ? new Date(c.openDate + 'T00:00:00').getTime() : 0;
+            const unlocked = !targetMs || Date.now() >= targetMs;
+            const body = unlocked ? esc(c.message) : `<span class="muted">開封日（${esc(c.openDate)}）になるまで内容は見られません</span>`;
+            return `<div class="user-row"><div><b>${esc(c.fromId)} → ${esc(c.toId)}</b> <span class="badge-tag">開封日: ${esc(c.openDate)}</span><div style="margin-top:4px;">${body}</div></div></div>`;
+          }).join('')
+        : '<span class="muted">タイムカプセルはありません</span>';
+    }
+
+    function buildMsgElement(id, m) {
+      const wrap = document.createElement('div');
+      wrap.dataset.msgId = id;
+      const mine = m.fromId === me.userId;
+      wrap.className = `msg-row ${mine ? 'msg-mine' : 'msg-other'}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.textContent = m.text || '';
+
+      const time = document.createElement('div');
+      time.className = 'muted';
+      time.textContent = fmtTime(m.createdAt);
+
+      wrap.appendChild(bubble);
+      wrap.appendChild(time);
+      return wrap;
+    }
+
+    window.openChat = (partnerId) => {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      if (unsubChat) { unsubChat(); unsubChat = null; }
+      activeChatPartner = partnerId;
+      renderedChatIds.clear();
+      const partner = allUsersMap[partnerId] || { userName: partnerId, icon: '' };
+
+      ['homeView', 'cityView', 'feedView', 'notesView', 'profileView'].forEach((id) => byId(id).classList.add('hidden'));
+      byId('chatView').classList.remove('hidden');
+      byId('chatPartnerName').textContent = partner.userName || partnerId;
+      byId('chatPartnerAvatar').innerHTML = `<img src="${avatarSrc(partner.icon)}">`;
+
+      const box = byId('chatMessages');
+      box.innerHTML = '';
+
+      const pairDocs = new Map();
+      const syncPairView = () => {
+        if (activeChatPartner !== partnerId) return;
+        const msgs = Array.from(pairDocs.entries())
+          .map(([id, data]) => ({ id, ...data }))
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+        if (!msgs.length) {
+          box.innerHTML = '<div class="muted">メッセージを送ってみましょう！</div>';
+          return;
+        }
+        const emptyHint = box.querySelector('.muted');
+        if (emptyHint && emptyHint.textContent === 'メッセージを送ってみましょう！') {
+          emptyHint.remove();
+        }
+
+        const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+        let hasNew = false;
+
+        msgs.forEach((m) => {
+          if (!renderedChatIds.has(m.id)) {
+            renderedChatIds.add(m.id);
+            box.appendChild(buildMsgElement(m.id, m));
+            hasNew = true;
+          }
+        });
+
+        if (hasNew && nearBottom) {
+          requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+        }
+      };
+
+      const q1 = query(collection(db, 'messages'), where('fromId', 'in', [me.userId, partnerId]));
+      const unsub1 = onSnapshot(q1, (snap) => {
+        snap.docChanges().forEach((ch) => {
+          const d = ch.doc.data();
+          const match = (d.fromId === me.userId && d.toId === partnerId) || (d.fromId === partnerId && d.toId === me.userId);
+          if (!match) return;
+          if (ch.type === 'removed') pairDocs.delete(ch.doc.id);
+          else pairDocs.set(ch.doc.id, d);
+        });
+        syncPairView();
+      });
+
+      const q2 = query(collection(db, 'messages'), where('toId', 'in', [me.userId, partnerId]));
+      const unsub2 = onSnapshot(q2, (snap) => {
+        snap.docChanges().forEach((ch) => {
+          const d = ch.doc.data();
+          const match = (d.fromId === me.userId && d.toId === partnerId) || (d.fromId === partnerId && d.toId === me.userId);
+          if (!match) return;
+          if (ch.type === 'removed') pairDocs.delete(ch.doc.id);
+          else pairDocs.set(ch.doc.id, d);
+        });
+        syncPairView();
+      });
+
+      unsubChat = () => { unsub1(); unsub2(); };
+    };
+
+    window.onSendChat = async () => {
+      if (!me.userId || !activeChatPartner) return;
+      const inp = byId('messageInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      await addDoc(collection(db, 'messages'), {
+        fromId: me.userId, toId: activeChatPartner, text: txt, createdAt: Date.now()
+      });
+    };
+
+    window.openStoryModal = () => {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      pendingStoryImg = '';
+      byId('storyTextInput').value = '';
+      byId('storyPhotoStatus').textContent = '';
+      byId('storyPostModal').classList.remove('hidden');
+    };
+    window.closeStoryPost = () => byId('storyPostModal').classList.add('hidden');
+    window.onSelectStoryPhoto = (ev) => {
+      const f = ev.target.files?.[0];
+      if (f) compressImage(f, 800, (d) => { pendingStoryImg = d; byId('storyPhotoStatus').textContent = '写真選択済み'; });
+    };
+    window.onSubmitStory = async () => {
+      const txt = byId('storyTextInput').value.trim();
+      if (!txt && !pendingStoryImg) return alert('テキストか写真を入れてください。');
+      await addDoc(collection(db, 'stories'), {
+        userId: me.userId, userName: me.userName, icon: me.icon || '',
+        text: txt, imageData: pendingStoryImg, createdAt: Date.now()
+      });
+      closeStoryPost();
+      refreshAll();
+    };
+    window.openStoryView = (idx) => {
+      const st = cachedStories[idx];
+      if (!st) return;
+      viewingStory = st;
+      const u = allUsersMap[st.userId] || {};
+      byId('viewStoryAvatar').innerHTML = `<img src="${avatarSrc(u.icon || st.icon)}">`;
+      byId('viewStoryUser').textContent = u.userName || st.userName || st.userId;
+      byId('viewStoryTime').textContent = fmtTime(st.createdAt);
+      byId('viewStoryText').textContent = st.text || '';
+      byId('deleteStoryBtn').classList.toggle('hidden', st.userId !== me.userId);
+      const imgEl = byId('viewStoryImg');
+      if (st.imageData) { imgEl.src = st.imageData; imgEl.classList.remove('hidden'); }
+      else { imgEl.classList.add('hidden'); }
+      byId('storyViewModal').classList.remove('hidden');
+    };
+    window.closeStoryView = () => byId('storyViewModal').classList.add('hidden');
+    window.onDeleteStory = async () => {
+      if (!viewingStory || viewingStory.userId !== me.userId) return;
+      await deleteDoc(doc(db, 'stories', viewingStory.id));
+      closeStoryView();
+      refreshAll();
+    };
+
+    window.onCreatePost = async () => {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      const txt = byId('postTextInput').value.trim();
+      if (!txt) return;
+      const isAnon = byId('postAnonAuthor').checked;
+      await addDoc(collection(db, 'posts'), {
+        userId: me.userId,
+        userName: isAnon ? '匿名' : me.userName,
+        icon: isAnon ? DEFAULT_ICON : (me.icon || DEFAULT_ICON),
+        anonymous: isAnon,
+        text: txt,
+        createdAt: Date.now()
+      });
+      byId('postTextInput').value = '';
+      loadFeed();
+    };
+
+    async function loadFeed() {
+      const snap = await getDocs(collection(db, 'posts'));
+      const now = Date.now();
+      const list = [];
+      snap.forEach((d) => {
+        const p = { id: d.id, ...d.data() };
+        if (now - (p.createdAt || 0) <= DAY_MS) list.push(p);
+      });
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      byId('feedList').innerHTML = list.length
+        ? list.map((p) => {
+            const liveU = allUsersMap[p.userId];
+            const dispName = p.anonymous ? '匿名' : ((liveU && liveU.userName) || p.userName);
+            const dispIcon = p.anonymous ? DEFAULT_ICON : ((liveU && liveU.icon) || p.icon || DEFAULT_ICON);
+            const delBtn = p.userId === me.userId ? `<button class="mini-chip" onclick="onDeletePost('${esc(p.id)}')">削除</button>` : '';
+            return `<div class="post-card"><div class="row" style="justify-content:space-between;margin-bottom:6px;"><div class="user-info">${avatarHtml(dispIcon, 36)}<div><div class="user-name">${esc(dispName)}</div><div class="muted">${fmtTime(p.createdAt)}</div></div></div>${delBtn}</div><div style="white-space:pre-wrap;">${esc(p.text)}</div></div>`;
+          }).join('')
+        : '<span class="muted">24時間以内の投稿はありません</span>';
+    }
+    window.onDeletePost = async (id) => {
+      if (!confirm('自分の投稿を削除しますか？')) return;
+      await deleteDoc(doc(db, 'posts', id));
+      loadFeed();
+    };
+
+    window.onCreateNote = async () => {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      const title = byId('noteTitleInput').value.trim();
+      const content = byId('noteContentInput').value.trim();
+      if (!title || !content) return;
+      await addDoc(collection(db, 'notes'), {
+        authorId: me.userId, authorName: me.userName, title, content, createdAt: Date.now()
+      });
+      byId('noteTitleInput').value = ''; byId('noteContentInput').value = '';
+      loadNotes();
+    };
+
+    async function loadNotes() {
+      const snap = await getDocs(collection(db, 'notes'));
+      const now = Date.now();
+      const list = [];
+      snap.forEach((d) => {
+        const n = { id: d.id, ...d.data() };
+        if (now - (n.createdAt || 0) <= DAY_MS) list.push(n);
+      });
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      byId('notesList').innerHTML = list.length
+        ? list.map((n) => {
+            const delBtn = n.authorId === me.userId ? `<button class="mini-chip" onclick="onDeleteNote('${esc(n.id)}')">削除</button>` : '';
+            return `<div class="note-card"><div class="row" style="justify-content:space-between;"><div class="user-name">${esc(n.title)}</div>${delBtn}</div><div style="white-space:pre-wrap;margin:6px 0;">${esc(n.content)}</div><div class="muted">${esc(n.authorName)} · ${fmtTime(n.createdAt)}</div></div>`;
+          }).join('')
+        : '<span class="muted">24時間以内のノートはありません</span>';
+    }
+    window.onDeleteNote = async (id) => { await deleteDoc(doc(db, 'notes', id)); loadNotes(); };
+
+    window.onCreateCapsule = async () => {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      const toId = byId('capsuleToInput').value.trim() || me.userId;
+      const openDate = byId('capsuleOpenDateInput').value.trim();
+      const message = byId('capsuleMsgInput').value.trim();
+      if (!openDate || !message) return alert('開封日とメッセージを入力してください。');
+      await addDoc(collection(db, 'capsules'), { fromId: me.userId, toId, openDate, message, createdAt: Date.now() });
+      byId('capsuleMsgInput').value = '';
+      refreshAll();
+    };
+
+    applyTheme();
+    const savedUid = localStorage.getItem(SESSION_KEY);
+    if (savedUid) {
+      const snap = await getDoc(doc(db, 'users', savedUid));
+      if (snap.exists()) {
+        me = snap.data();
+        byId('myIdInput').value = me.userId || '';
+        byId('myNameInput').value = me.userName || '';
+        byId('myBioInput').value = me.bio || '';
+      }
+    }
+    renderAvatars();
+    refreshAll();
+  </script>
+</body>
+</html>
